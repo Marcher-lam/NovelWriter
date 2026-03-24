@@ -1,0 +1,24 @@
+# Cargo 配置文件 - 使用中科大镜像
+# 位置：~/.cargo/config.toml
+
+[source.crates-io]
+replace-with = 'ustc'
+
+[source.ustc]
+registry = "sparse+https://mirrors.ustc.edu.cn/crates.io-index/"
+
+# 备用：清华大学镜像
+# [source.tuna]
+# registry = "sparse+https://mirrors.tuna.tsinghua.edu.cn/crates.io-index/"
+
+# 备用：上海交通大学镜像
+# [source.sjtu]
+# registry = "sparse+https://mirror.sjtu.edu.cn/crates.io-index/"
+
+[net]
+git-fetch-with-cli = true
+retry = 5
+
+[http]
+timeout = 60
+low-speed-limit = 10

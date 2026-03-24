@@ -1,0 +1,7 @@
+{
+  "name": "novel-writer-app",
+  "productName": "NovelWriter",
+  "version": "0.1.0",
+  "main": "electron/main.ts",
+  "type": "module"
+}
