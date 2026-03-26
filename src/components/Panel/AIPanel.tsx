@@ -17,6 +17,14 @@ interface Message {
   timestamp: Date
 }
 
+// 全局状态存储
+const aiState = {
+  messages: [] as Message[],
+  selectedPromptId: 'writing-assistant',
+  customPrompt: 'You are a helpful assistant.',
+  customPrompts: [] as any[],
+}
+
 const DEFAULT_PROMPTS = [
   { id: 'writing-assistant', name: '✍️ 写作助手', content: 'You are a creative writing assistant specialized in novel writing.' },
   { id: 'dialogue', name: '💬 对话写作', content: 'You specialize in writing natural, engaging dialogue.' },
@@ -25,28 +33,39 @@ const DEFAULT_PROMPTS = [
 ]
 
 export function AIPanel() {
-  const [messages, setMessages] = useState<Message[]>([])
+  const [messages, setMessages] = useState<Message[]>(aiState.messages)
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const aiConfig = useProjectStore(state => state.aiConfig)
   const setAIConfig = useProjectStore(state => state.setAIConfig)
   const [showConfig, setShowConfig] = useState(false)
   const [showPrompts, setShowPrompts] = useState(false)
-  const [selectedPromptId, setSelectedPromptId] = useState(() => 
-    localStorage.getItem('ai-prompt') || 'writing-assistant'
-  )
-  const [customPrompt, setCustomPrompt] = useState(() =>
-    localStorage.getItem('ai-custom-prompt') || DEFAULT_PROMPTS[3].content
-  )
+  const [selectedPromptId, setSelectedPromptId] = useState(() => {
+    const saved = localStorage.getItem('ai-prompt')
+    return saved || aiState.selectedPromptId
+  })
+  const [customPrompt, setCustomPrompt] = useState(() => {
+    const saved = localStorage.getItem('ai-custom-prompt')
+    return saved || aiState.customPrompt
+  })
   const [showAddPrompt, setShowAddPrompt] = useState(false)
   const [newPromptName, setNewPromptName] = useState('')
   const [newPromptContent, setNewPromptContent] = useState('')
   const [customPrompts, setCustomPrompts] = useState<any[]>(() => {
-    try { return JSON.parse(localStorage.getItem('ai-custom-prompts') || '[]') } catch { return [] }
+    const saved = localStorage.getItem('ai-custom-prompts')
+    try { return saved ? JSON.parse(saved) : [] } catch { return aiState.customPrompts }
   })
 
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const allPrompts = [...DEFAULT_PROMPTS, ...customPrompts]
+
+  // 保存状态到全局
+  useEffect(() => {
+    aiState.messages = messages
+    aiState.selectedPromptId = selectedPromptId
+    aiState.customPrompt = customPrompt
+    aiState.customPrompts = customPrompts
+  }, [messages, selectedPromptId, customPrompt, customPrompts])
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })

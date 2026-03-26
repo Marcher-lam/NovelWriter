@@ -126,7 +126,7 @@ export function Header() {
           </div>
 
           <h1 className="text-lg font-semibold">
-            {activeNovel?.metadata.title || 'NovelWriter 小说写作'}
+            {activeNovel?.metadata.title || 'NovelWriter'}
           </h1>
         </div>
 
